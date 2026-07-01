@@ -1,0 +1,11 @@
+.git
+.ddev
+.gitpod.yml
+.gitpod.Dockerfile
+.vscode
+.idea
+.env
+var
+public/typo3temp
+public/fileadmin
+*.log

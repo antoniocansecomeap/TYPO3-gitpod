@@ -6,6 +6,45 @@
 ![GitHub](https://img.shields.io/github/license/Starraider/TYPO3-gitpod)
 ![GitHub issues](https://img.shields.io/github/issues/Starraider/TYPO3-gitpod)
 
+Runs **TYPO3 13.4 LTS** on **PHP 8.3**. You can spin it up via Gitpod/DDEV, via
+Docker Compose, or as a plain Docker container.
+
+## Run with Docker Compose
+
+The compose stack (`web` + `db` + `pma`) is routed through **Traefik** on the
+external `traefik-proxy` network, so a local Traefik instance must be running.
+
+1. Copy the env file and adjust it: `cp .env.example .env`
+2. Make sure the external network exists: `docker network create traefik-proxy`
+   (skip if your Traefik already created it).
+3. Build and start: `docker compose --env-file .env up --build`
+4. Open `https://typo3.localhost` (the `TYPO3_VIRTUAL_HOST` you set). On a fresh
+   database TYPO3 shows the install wizard (a `FIRST_INSTALL` marker is created
+   automatically); complete it against the `db` service.
+5. phpMyAdmin is available at `https://typo3.localhost/__pma/`.
+
+| Variable | Purpose |
+|---|---|
+| `COMPOSE_PROJECT_NAME` | Prefix for container names (the DB host is `<name>-db-1`) |
+| `TYPO3_VIRTUAL_HOST` | Hostname Traefik routes to the site |
+| `TYPO3_DB_NAME` / `TYPO3_DB_USER` / `TYPO3_DB_PW` | Database credentials |
+| `TYPO3_CONTEXT` | `Development` or `Production` |
+
+> The DB image is **MariaDB 10.11** (TYPO3 v13 requires MariaDB ≥ 10.4 / MySQL ≥ 8.0).
+
+## Run with plain Docker
+
+All build files live in the [`docker/`](./docker) folder.
+
+```bash
+docker build -f docker/Dockerfile -t typo3-gitpod .
+docker run --network traefik-proxy --env-file .env \
+  -e TYPO3_DB_HOST=<db-host> typo3-gitpod
+```
+
+The image joins the always-present `traefik-proxy` network; point `TYPO3_DB_HOST`
+at the compose `db` container or any reachable database.
+
 ## Set up a full TYPO3 dev environment in a browser
 
 ## Prerequisites

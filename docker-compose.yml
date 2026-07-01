@@ -1,0 +1,79 @@
+services:
+
+  web:
+    depends_on:
+      - db
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile
+    environment:
+      TYPO3_DB_HOST: ${COMPOSE_PROJECT_NAME}-db-1
+      TYPO3_DB_PORT: 3306
+      TYPO3_DB_DRIVER: mysqli
+      TYPO3_DB_USER: ${TYPO3_DB_USER}
+      TYPO3_DB_PASSWORD: ${TYPO3_DB_PW}
+      TYPO3_DB_NAME: ${TYPO3_DB_NAME}
+      TYPO3_CONTEXT: ${TYPO3_CONTEXT}
+      TYPO3_TRUSTED_HOSTS: .*
+      APACHE_RUN_USER: www-data
+      APACHE_RUN_GROUP: www-data
+    volumes:
+      - ./public:/var/www/html/public
+      - ./config:/var/www/html/config
+      - ./composer.json:/var/www/html/composer.json
+      - ./composer.lock:/var/www/html/composer.lock
+      - vendor:/var/www/html/vendor
+      - var:/var/www/html/var
+    networks:
+      - default
+      - traefik-proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-web-1.rule=Host(`$TYPO3_VIRTUAL_HOST`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-web-1.tls=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-web-1.entrypoints=websecure
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-web-1.loadbalancer.server.port=80
+
+  db:
+    # TYPO3 v13 requires MariaDB >= 10.4 / MySQL >= 8.0 (mysql:5.7 is unsupported).
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: ${TYPO3_DB_NAME}
+      MARIADB_USER: ${TYPO3_DB_USER}
+      MARIADB_PASSWORD: ${TYPO3_DB_PW}
+      MARIADB_ROOT_PASSWORD: ${TYPO3_DB_PW}
+    volumes:
+      - db:/var/lib/mysql
+      - ./docker/mysql/conf.d:/etc/mysql/conf.d
+    networks:
+      - default
+
+  pma:
+    image: phpmyadmin
+    networks:
+      - default
+      - traefik-proxy
+    ports:
+      - 8081:80
+    environment:
+      PMA_ARBITRARY: 1
+      PMA_HOST: ${COMPOSE_PROJECT_NAME}-db-1
+      PMA_USER: ${TYPO3_DB_USER}
+      PMA_PASSWORD: ${TYPO3_DB_PW}
+      PMA_ABSOLUTE_URI: https://${TYPO3_VIRTUAL_HOST}/__pma/
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-pma-1.rule=Host(`$TYPO3_VIRTUAL_HOST`) && PathPrefix(`/__pma{regex:$$|/.*}`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-pma-1.tls=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-pma-1.entrypoints=websecure,web
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-pma-1.middlewares=${COMPOSE_PROJECT_NAME}-pma-1-stripprefix
+      - traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-pma-1-stripprefix.stripprefix.prefixes=/__pma/
+
+volumes:
+  db:
+  vendor:
+  var:
+
+networks:
+  traefik-proxy:
+    external: true

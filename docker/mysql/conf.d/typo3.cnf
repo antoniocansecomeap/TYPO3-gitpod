@@ -1,0 +1,12 @@
+[mysqld]
+# TYPO3 requires utf8mb4 end to end.
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+
+# Allow TYPO3's larger queries / packets (imports, big content).
+max_allowed_packet = 64M
+innodb_buffer_pool_size = 256M
+innodb_file_per_table = 1
+
+[client]
+default-character-set = utf8mb4

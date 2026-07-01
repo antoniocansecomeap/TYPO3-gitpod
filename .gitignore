@@ -34,3 +34,7 @@
 ###################
 .ddev/docker-compose.host-docker-internal.yaml
 /config/sites/main/config.yaml
+
+# Docker #
+##########
+/.env
