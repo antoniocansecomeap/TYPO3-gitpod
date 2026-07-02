@@ -42,3 +42,8 @@ $trustedHosts = getenv('TYPO3_TRUSTED_HOSTS');
 if ($trustedHosts !== false && $trustedHosts !== '') {
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['trustedHostsPattern'] = $trustedHosts;
 }
+
+// Keep PHP deprecation notices from third-party extensions (e.g.
+// tritum/repeatable-form-elements on PHP 8.4) non-fatal, even in the
+// Development context, so they don't break frontend rendering.
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['exceptionalErrors'] = E_WARNING | E_RECOVERABLE_ERROR;

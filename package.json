@@ -1,0 +1,25 @@
+{
+  "name": "typo3-gitpod",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Docker Compose launcher for the TYPO3 v13 dev environment (with the Introduction demo package).",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "env": "[ -f .env ] || cp .env.example .env",
+    "network": "docker network inspect traefik-proxy >/dev/null 2>&1 || docker network create traefik-proxy",
+    "up": "docker compose up -d --build",
+    "wait:web": "until docker compose exec -T web test -f vendor/autoload.php >/dev/null 2>&1; do printf '.'; sleep 3; done; echo ' web ready'",
+    "wait:db": "until docker compose exec -T db healthcheck.sh --connect --innodb_initialized >/dev/null 2>&1; do printf '.'; sleep 3; done; echo ' db ready'",
+    "wait": "npm run wait:web && npm run wait:db",
+    "install:typo3": "docker compose exec -T -u www-data web php vendor/bin/typo3 setup --no-interaction --force",
+    "introduction": "docker compose exec -T -u www-data web php vendor/bin/typo3 extension:setup",
+    "perms": "docker compose exec -T web sh -lc 'chown -R www-data:www-data var public/typo3temp public/fileadmin public/_assets 2>/dev/null || true'",
+    "url": "node -e \"console.log('\\nTYPO3 ready - open https://typo3.localhost/ (frontend) and https://typo3.localhost/typo3/ (backend)\\n')\"",
+    "start": "npm run env && npm run network && npm run up && npm run wait && npm run perms && npm run install:typo3 && npm run introduction && npm run url",
+    "stop": "docker compose down",
+    "destroy": "docker compose down -v",
+    "ps": "docker compose ps",
+    "logs": "docker compose logs -f web",
+    "shell": "docker compose exec web bash"
+  }
+}

@@ -9,10 +9,30 @@
 Runs **TYPO3 13.4 LTS** on **PHP 8.3**. You can spin it up via Gitpod/DDEV, via
 Docker Compose, or as a plain Docker container.
 
+## Quick start with npm
+
+A root `package.json` wraps the whole Docker workflow. With Docker and a local
+Traefik running:
+
+```bash
+npm start
+```
+
+This copies `.env.example` → `.env` (edit it first if you want custom
+credentials), ensures the `traefik-proxy` network exists, builds and starts the
+stack, installs TYPO3 headlessly, and imports the **Introduction** demo data
+(the "Congratulations" site). When it finishes, open `https://typo3.localhost/`
+(frontend) and `https://typo3.localhost/typo3/` (backend). Default backend login
+is `admin` / `Password.1234!` (see `.env`).
+
+Other scripts: `npm run stop`, `npm run destroy` (also drops volumes),
+`npm run logs`, `npm run shell`, `npm run ps`.
+
 ## Run with Docker Compose
 
 The compose stack (`web` + `db` + `pma`) is routed through **Traefik** on the
 external `traefik-proxy` network, so a local Traefik instance must be running.
+The steps below are what `npm start` automates.
 
 1. Copy the env file and adjust it: `cp .env.example .env`
 2. Make sure the external network exists: `docker network create traefik-proxy`

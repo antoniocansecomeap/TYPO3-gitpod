@@ -17,6 +17,15 @@ services:
       TYPO3_TRUSTED_HOSTS: .*
       APACHE_RUN_USER: www-data
       APACHE_RUN_GROUP: www-data
+      # Consumed by `vendor/bin/typo3 setup` (headless install via `npm run install`).
+      # TYPO3's setup command expects these exact variable names.
+      TYPO3_DB_USERNAME: ${TYPO3_DB_USER}
+      TYPO3_DB_DBNAME: ${TYPO3_DB_NAME}
+      TYPO3_SETUP_ADMIN_USERNAME: ${TYPO3_SETUP_ADMIN_USERNAME}
+      TYPO3_SETUP_ADMIN_PASSWORD: ${TYPO3_SETUP_ADMIN_PASSWORD}
+      TYPO3_SETUP_ADMIN_EMAIL: ${TYPO3_SETUP_ADMIN_EMAIL}
+      TYPO3_PROJECT_NAME: ${TYPO3_PROJECT_NAME}
+      TYPO3_SERVER_TYPE: apache
     volumes:
       - ./public:/var/www/html/public
       - ./config:/var/www/html/config

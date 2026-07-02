@@ -35,8 +35,8 @@ if [ ! -f "config/system/settings.php" ] && [ ! -f "public/typo3conf/LocalConfig
     touch public/FIRST_INSTALL
 fi
 
-# 4. Permissions so the web server can write caches/uploads.
-chown -R "${APACHE_RUN_USER}:${APACHE_RUN_GROUP}" var public/fileadmin public/typo3temp 2>/dev/null || true
+# 4. Permissions so the web server can write caches/uploads and read published assets.
+chown -R "${APACHE_RUN_USER}:${APACHE_RUN_GROUP}" var public/fileadmin public/typo3temp public/_assets 2>/dev/null || true
 
 echo "[entrypoint] Starting: $*"
 exec "$@"

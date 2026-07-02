@@ -34,7 +34,12 @@
 ###################
 .ddev/docker-compose.host-docker-internal.yaml
 /config/sites/main/config.yaml
+# Per-install: settings.php (secrets/encryptionKey) + the generated introduction
+# site config. config/system/additional.php IS tracked (env-driven overrides).
+/config/system/settings.php
+/config/sites/introduction/
 
 # Docker #
 ##########
 /.env
+/node_modules

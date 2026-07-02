@@ -5,7 +5,12 @@
 .vscode
 .idea
 .env
+node_modules
+# Dependencies are installed inside the container (composer install in the
+# entrypoint) so the `vendor` named volume starts clean and matches composer.lock.
+vendor
 var
 public/typo3temp
 public/fileadmin
+public/_assets
 *.log
