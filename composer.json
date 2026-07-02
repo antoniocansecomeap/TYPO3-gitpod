@@ -35,7 +35,6 @@
         "sitegeist/fluid-components": "^3.5",
         "symfony/dotenv": "^7.0",
         "tritum/repeatable-form-elements": "*",
-        "typo3/cms-about": "^13.4",
         "typo3/cms-backend": "^13.4",
         "typo3/cms-belog": "^13.4",
         "typo3/cms-beuser": "^13.4",
